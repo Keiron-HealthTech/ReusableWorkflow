@@ -326,7 +326,7 @@ corrige y vuelve a desplegar, o avisa a tech-ops.
 
 La skill [`skills/deploy-eks`](../skills/deploy-eks/SKILL.md) hace que tu agente revise el repo
 contra esta guía, arme los workflows y redacte la solicitud. Si la app necesita login o permisos,
-instala también [`skills/keiron-auth`](../skills/keiron-auth/SKILL.md) (sección 8 de
+instala también [`skills/keiron-auth`](../skills/keiron-auth/SKILL.md) (sección 9 de
 [`auth-apps.md`](auth-apps.md)). Para instalarla en el repo de tu app:
 
 ```bash
