@@ -62,7 +62,9 @@ Parte del código de la sección 5 de la guía y adáptalo al repo, sin cambiar 
   y contraseña incorrecta, permiso `login` antes de crear la sesión, sesión en cookie cifrada
   `httpOnly` que vence con el token, `requirePermission` en cada route handler y server action, y
   logout que borra la sesión. El token nunca va en una respuesta ni al navegador.
-- Si el lenguaje o framework no es TypeScript/NestJS/Next.js, replica la misma lógica.
+- TypeScript (NestJS o Next.js) es el estándar de Keirón. Si el repo usa otro lenguaje,
+  recomiéndale fuertemente al usuario pasarlo a TypeScript (es más fácil de mantener y depurar
+  con el mismo stack que el resto). No es obligatorio: si decide seguir, replica la misma lógica.
 
 Además:
 

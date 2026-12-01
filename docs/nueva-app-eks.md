@@ -53,7 +53,7 @@ Hasta el primer deploy desde tu CI, el pod corre una imagen de relleno que se ca
       multi-arquitectura (`node:22-slim`, `python:3.12-slim`, etc.) y compila las dependencias
       nativas dentro del build. Una imagen solo `amd64` se cae con `exec format error` y sin
       logs. Pruébalo: `docker buildx build --platform linux/arm64 .`
-- [ ] **Dockerfile limpio:** multi-stage, `.dockerignore` (`node_modules`, `.git`, `.env*`),
+- [ ] **Dockerfile en el repo** (si no tiene, créalo) y **limpio:** multi-stage, `.dockerignore` (`node_modules`, `.git`, `.env*`),
       sin secretos ni `.env` dentro de la imagen, usuario no root.
 - [ ] **Una imagen para todos los ambientes.** Toda diferencia entre staging y prod llega por
       variables de entorno; nada de archivos de config por ambiente horneados en la imagen.
@@ -81,6 +81,10 @@ Hasta el primer deploy desde tu CI, el pod corre una imagen de relleno que se ca
       en New Relic.
 - [ ] **Sin credenciales AWS en el código ni en variables.** Si la app necesita S3, SQS, Bedrock
       u otro servicio, pídelo en la solicitud: el pod recibe permisos por identidad, sin llaves.
+- [ ] **Bases de datos y otros componentes nuevos** (base de datos, Redis, colas, buckets): no los
+      crees tú ni los levantes dentro de la app. Descríbelos en la solicitud de alta (qué es, para
+      qué, tamaño estimado y modelo de datos); tech-ops revisa el diseño y lo aprueba o te sugiere
+      cambios antes de crearlos.
 
 ### Si tu app necesita login o permisos
 
@@ -136,7 +140,8 @@ Qué hace la app: <una o dos frases>
 - Exposición: pública | interna | sin HTTP (worker). La URL final la define tech-ops.
 - Recursos estimados por réplica: CPU <x>, memoria <y>; réplicas mín/máx <a>/<b>
 - Variables de entorno (solo nombres): DATABASE_URL, ...
-- Recursos externos: bases de datos, colas, buckets, APIs, IPs fijas de salida
+- Recursos externos que ya existen: bases de datos, colas, buckets, APIs, IPs fijas de salida
+- Componentes nuevos a crear: <ninguno | base de datos X: para qué, tamaño, tablas principales | ...>
 - Permisos AWS que necesita el pod: <ninguno | S3 bucket X lectura | ...>
 - Tareas programadas o migraciones dentro de la app: <sí/no y cómo>
 - Conexiones largas (websockets, SSE, requests > 60 s): <sí/no>

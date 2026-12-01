@@ -4,6 +4,10 @@ Guía para los equipos cuya app necesita que los usuarios inicien sesión, o una
 saber quién la llama y qué puede hacer. Complementa la guía de despliegue
 ([`nueva-app-eks.md`](nueva-app-eks.md)).
 
+Los ejemplos están en TypeScript (NestJS y Next.js), el estándar de Keirón. Te recomendamos
+fuertemente usarlo: cualquier lenguaje funciona en un contenedor, pero con el mismo stack que el
+resto es más fácil de mantener y de depurar.
+
 Si trabajas con un agente de IA, instala la skill de la sección 9: revisa tu repo, implementa el
 login y los permisos con los ejemplos de la sección 5 y te deja lista la solicitud para tech-ops.
 
@@ -118,9 +122,9 @@ Ejemplo para una app `billing-admin` del equipo `revenue`:
 
 ## 4. Variables de entorno
 
-Estas son todas las que existen; cuáles usa tu app depende de su forma. Los valores los carga
-tech-ops en Doppler (sección 5 de la guía de despliegue); en el repo solo van los nombres, en
-`.env.example`.
+Estas son las variables que agrega la auth; tu app suma las suyas como cualquier otra (sección 5
+de la guía de despliegue). Cuáles de estas usa depende de su forma. Los valores los carga
+tech-ops en Doppler; en el repo solo van los nombres, en `.env.example`.
 
 | Variable | Quién la usa | Para qué |
 |---|---|---|
