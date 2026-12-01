@@ -24,7 +24,7 @@ detente: no trabajes de memoria.
 Lee el repo y arma una tabla con el checklist de la sección 3 de la guía (cumple / no cumple /
 no se puede determinar, con la evidencia: archivo y línea). Como mínimo:
 
-- Dockerfile: imagen base multi-arch, multi-stage, `.dockerignore`, usuario no root, `CMD` en
+- Dockerfile: si no existe, márcalo como pendiente y créalo en el Paso 2. Imagen base multi-arch, multi-stage, `.dockerignore`, usuario no root, `CMD` en
   forma exec, sin `.env` ni secretos copiados.
 - Puerto: la app lee `PORT` y escucha en `0.0.0.0`.
 - Prefijo global de rutas (o si puede servir desde la raíz con subdominio propio) y endpoint
@@ -32,6 +32,9 @@ no se puede determinar, con la evidencia: archivo y línea). Como mínimo:
 - Manejo de `SIGTERM`.
 - Escrituras a disco local que deban persistir, cron jobs o migraciones al arrancar.
 - Uso de credenciales AWS (`AWS_ACCESS_KEY_ID`, perfiles, archivos de credenciales).
+- Bases de datos, Redis, colas o buckets: cuáles ya existen y cuáles habría que crear. Los nuevos
+  no los crea el equipo: van descritos en la solicitud (para qué, tamaño, modelo de datos) y
+  tech-ops los aprueba o sugiere cambios.
 - Variables de entorno que consume (`process.env.X`, `os.environ`, `ConfigService.get`, etc.):
   lista de **nombres**, nunca valores.
 - Si es monorepo: qué apps hay y qué Dockerfile usa cada una.
@@ -39,12 +42,17 @@ no se puede determinar, con la evidencia: archivo y línea). Como mínimo:
   los tiene, va solo a producción. Una app en staging nunca se conecta a recursos de prod: si
   ves URLs o credenciales de prod en la config de staging, márcalo como bloqueante.
 
+- Auth: si la app tiene login, rutas privadas o una API que deba saber quién la llama. Si es así,
+  esa parte se resuelve con la skill `keiron-auth` (o la guía `docs/auth-apps.md` del mismo
+  repo si no está instalada): no implementes login, usuarios ni roles por tu cuenta, y la
+  solicitud de auth va aparte.
+
 Si puedes, valida el build para arm64: `docker buildx build --platform linux/arm64 .`.
 
 ## Paso 2: proponer y aplicar arreglos en el código de la app
 
-Para cada punto que no cumple, propone el cambio mínimo (healthz, prefijo, `PORT`, `SIGTERM`,
-`.dockerignore`, base multi-arch) y aplícalo solo si el usuario está de acuerdo. Son cambios
+Para cada punto que no cumple, propone el cambio mínimo (Dockerfile si no existe, healthz,
+prefijo, `PORT`, `SIGTERM`, `.dockerignore`, base multi-arch) y aplícalo solo si el usuario está de acuerdo. Son cambios
 del código de la app, dentro del alcance del equipo.
 
 ## Paso 3: workflows de deploy
@@ -103,7 +111,7 @@ Redacta la solicitud según la sección 3 de la guía ("Qué nos tienes que pasa
    permisos específicos y justificación. La justificación lleva la ficha técnica completa con lo
    que encontraste en el Paso 1 (repo, `app_name`, ambientes, recursos de staging, ramas,
    Dockerfile, puerto, healthcheck, exposición, sizing, **nombres** de variables de entorno,
-   recursos externos, permisos AWS del pod, crons y migraciones, conexiones largas, datos
+   recursos externos existentes, componentes nuevos a crear, permisos AWS del pod, crons y migraciones, conexiones largas, datos
    personales o de salud, y el estado del checklist).
 2. **Solicitud 2, accesos de personas**: no la redactes por defecto. Solo si el usuario dice que
    alguien necesita ver logs y métricas en New Relic, con la justificación de para qué; queda
@@ -120,7 +128,8 @@ Cierra con:
 1. Tabla del checklist con el estado final.
 2. Archivos creados o modificados.
 3. Tabla de variables y los avisos del Paso 4.
-4. La solicitud lista para enviar por `/asks`, y los pendientes del equipo (por ejemplo,
+4. La solicitud lista para enviar por `/asks` (y, si la app necesita auth, el aviso de que falta
+   la solicitud de auth con la skill `keiron-auth`), y los pendientes del equipo (por ejemplo,
    coordinar los valores de las variables con tech-ops) y de tech-ops.
 5. Cómo validar el primer deploy (sección 6 de la guía).
 

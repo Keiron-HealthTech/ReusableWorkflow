@@ -53,7 +53,7 @@ Hasta el primer deploy desde tu CI, el pod corre una imagen de relleno que se ca
       multi-arquitectura (`node:22-slim`, `python:3.12-slim`, etc.) y compila las dependencias
       nativas dentro del build. Una imagen solo `amd64` se cae con `exec format error` y sin
       logs. Pruébalo: `docker buildx build --platform linux/arm64 .`
-- [ ] **Dockerfile limpio:** multi-stage, `.dockerignore` (`node_modules`, `.git`, `.env*`),
+- [ ] **Dockerfile en el repo** (si no tiene, créalo) y **limpio:** multi-stage, `.dockerignore` (`node_modules`, `.git`, `.env*`),
       sin secretos ni `.env` dentro de la imagen, usuario no root.
 - [ ] **Una imagen para todos los ambientes.** Toda diferencia entre staging y prod llega por
       variables de entorno; nada de archivos de config por ambiente horneados en la imagen.
@@ -81,6 +81,17 @@ Hasta el primer deploy desde tu CI, el pod corre una imagen de relleno que se ca
       en New Relic.
 - [ ] **Sin credenciales AWS en el código ni en variables.** Si la app necesita S3, SQS, Bedrock
       u otro servicio, pídelo en la solicitud: el pod recibe permisos por identidad, sin llaves.
+- [ ] **Bases de datos y otros componentes nuevos** (base de datos, Redis, colas, buckets): no los
+      crees tú ni los levantes dentro de la app. Descríbelos en la solicitud de alta (qué es, para
+      qué, tamaño estimado y modelo de datos); tech-ops revisa el diseño y lo aprueba o te sugiere
+      cambios antes de crearlos.
+
+### Si tu app necesita login o permisos
+
+Si los usuarios tienen que iniciar sesión, o tu API tiene que saber quién la llama y qué puede
+hacer, usa la auth central de Keirón: no crees usuarios, contraseñas ni roles propios. Sigue
+[`auth-apps.md`](auth-apps.md) (o su skill `keiron-auth`) y pídelo en una solicitud aparte; los
+equipos no tienen acceso al repo de auth, todo se gestiona con tech-ops.
 
 ### Qué nos tienes que pasar
 
@@ -125,10 +136,12 @@ Qué hace la app: <una o dos frases>
 - Dockerfile: <ruta>  (monorepo: una entrada por app)
 - Puerto (PORT): 5000
 - Healthcheck: GET <ruta base>/healthz
+- Login o permisos: no | sí (solicitud de auth aparte)
 - Exposición: pública | interna | sin HTTP (worker). La URL final la define tech-ops.
 - Recursos estimados por réplica: CPU <x>, memoria <y>; réplicas mín/máx <a>/<b>
 - Variables de entorno (solo nombres): DATABASE_URL, ...
-- Recursos externos: bases de datos, colas, buckets, APIs, IPs fijas de salida
+- Recursos externos que ya existen: bases de datos, colas, buckets, APIs, IPs fijas de salida
+- Componentes nuevos a crear: <ninguno | base de datos X: para qué, tamaño, tablas principales | ...>
 - Permisos AWS que necesita el pod: <ninguno | S3 bucket X lectura | ...>
 - Tareas programadas o migraciones dentro de la app: <sí/no y cómo>
 - Conexiones largas (websockets, SSE, requests > 60 s): <sí/no>
@@ -317,7 +330,9 @@ corrige y vuelve a desplegar, o avisa a tech-ops.
 ## 8. Skill para agentes de IA
 
 La skill [`skills/deploy-eks`](../skills/deploy-eks/SKILL.md) hace que tu agente revise el repo
-contra esta guía, arme los workflows y redacte la solicitud. Para instalarla en el repo de tu app:
+contra esta guía, arme los workflows y redacte la solicitud. Si la app necesita login o permisos,
+instala también [`skills/keiron-auth`](../skills/keiron-auth/SKILL.md) (sección 9 de
+[`auth-apps.md`](auth-apps.md)). Para instalarla en el repo de tu app:
 
 ```bash
 mkdir -p .claude/skills/deploy-eks .agents/skills/deploy-eks
