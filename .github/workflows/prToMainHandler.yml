@@ -44,6 +44,7 @@ jobs:
         with:
           ref: ${{ inputs.reference_branch }}
           fetch-depth: 0
+          token: ${{ secrets.personal_access_token }}
 
       - name: Get the last commit SHA
         id: last_commit
