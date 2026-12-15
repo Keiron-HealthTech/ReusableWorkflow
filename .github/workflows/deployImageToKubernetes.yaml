@@ -34,7 +34,6 @@ jobs:
       - name: Install kubectl (self-hosted only)
         if: contains(inputs.runner, 'self-hosted') || contains(inputs.runner, 'k8s-runner-prod') || contains(inputs.runner, 'k8s-runner-dev')
         run: |
-          VERSION=$(curl --silent https://storage.googleapis.com/kubernetes-release/release/stable.txt)
           # https://github.com/aws/aws-cli/issues/6920#issuecomment-1117981158
           VERSION=v1.23.6
 
@@ -49,7 +48,7 @@ jobs:
             exit 1
           fi
 
-          curl https://storage.googleapis.com/kubernetes-release/release/$VERSION/bin/linux/$ARCH/kubectl \
+          curl --fail https://dl.k8s.io/release/$VERSION/bin/linux/$ARCH/kubectl \
             --progress-bar \
             --location \
             --remote-name
