@@ -342,8 +342,9 @@ jobs:
       pull-requests: write
 ```
 
-`edited` is there for PRs retargeted to the watched branch; any other edit
-(title, description) is skipped without starting a runner.
+`edited` is there for PRs retargeted to the watched branch and for opt-in
+authors (see below) ticking the checkbox; any other edit is skipped without
+starting a runner.
 
 #### Configuration
 
@@ -355,6 +356,8 @@ jobs:
 | `group_pattern` | input | `'atn-\d+'` | Regex (case-insensitive) searched in the head branch name, then in the PR title. PRs with the same match get the same draw in every repo. Default: an issue key such as `ABC-123`. Empty string = always random. |
 | `dry_run` | input | `true` | Logs the draw without requesting reviews or posting to Slack. |
 | `slack_webhook_url` | secret | `https://hooks.slack.com/services/…` | [Incoming Webhook](https://api.slack.com/messaging/webhooks) of the channel. Without it reviewers are still assigned and the Slack step is skipped with a warning. |
+
+| `PR_REVIEW_OPT_IN_AUTHORS` | variable of the caller repo | `octocat` | Authors whose PRs get no reviewers unless they ask for them. Read directly, no need to pass it in `with`. Unset = everyone gets reviewers. |
 
 Keeping the pool and the Slack map in repository (or organization) variables,
 as in the example, lets a team change them without a PR per repo.
@@ -370,6 +373,11 @@ as in the example, lets a team change them without a PR per repo.
 - It tops up to `count` instead of re-drawing: people already requested by
   hand, or who already reviewed, count. A PR that goes back to draft and is
   marked ready again keeps its reviewers and is announced again.
+- **Reviewers on demand.** PRs by the authors in `PR_REVIEW_OPT_IN_AUTHORS`
+  get no reviewers and no Slack message by default. To ask for them, the
+  description needs the ticked checkbox `- [x] Pedir revisores`, either when
+  the PR is opened or by ticking it later. Unticking it does not remove
+  reviewers already requested.
 - Drafts are skipped until they are marked ready for review.
 - PRs from forks and from bots are skipped: their token is read-only and
   secrets are not available.
